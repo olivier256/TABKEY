@@ -1,26 +1,26 @@
 # TABKEY
 
-Complétion des noms de fichiers avec la touche **TAB** à l'invite de MS-DOS, **en plus de DOSKEY**.
+File name completion with the **TAB** key at the MS-DOS prompt, **on top of DOSKEY**.
 
 ```
-C:\>DIR AUTO        ← TAB
+C:\>DIR AUTO        <- TAB
 C:\>DIR AUTOEXEC.BAT
 ```
 
-TABKEY est un petit programme résident (moins de 3 Ko, chargeable en mémoire supérieure). DOSKEY garde son historique, ses macros et ses touches d'édition.
+TABKEY is a small resident program (under 3 KB, loadable into upper memory). DOSKEY keeps its history, macros and editing keys.
 
-## Prérequis
+## Requirements
 
-- MS-DOS 6.22 (testé avec la version française)
-- DOSKEY, chargé **avant** TABKEY
+- MS-DOS 6.22 (tested with the French version)
+- DOSKEY, loaded **before** TABKEY
 
-TABKEY ne fonctionne pas à l'invite de DOSBox, qui n'utilise pas le DOSKEY de Microsoft.
+TABKEY does not work at the DOSBox prompt, which does not use Microsoft's DOSKEY. Its on-screen messages are in French.
 
 ## Installation
 
-1. Copier `TABKEY.COM` dans `C:\DOS`.
-2. Modifier `CONFIG.SYS` et `AUTOEXEC.BAT` comme ci-dessous.
-3. Redémarrer.
+1. Copy `TABKEY.COM` to `C:\DOS`.
+2. Edit `CONFIG.SYS` and `AUTOEXEC.BAT` as shown below.
+3. Reboot.
 
 ### CONFIG.SYS
 
@@ -31,14 +31,14 @@ DOS=HIGH,UMB
 SHELL=C:\COMMAND.COM C:\ /E:1024 /P
 ```
 
-Ces lignes existent souvent déjà en partie : il faut les compléter, pas les ajouter en double.
+You probably have some of these lines already: complete them rather than adding duplicates.
 
-| Ligne | Rôle | Nécessaire ? |
+| Line | Purpose | Required? |
 |---|---|---|
-| `HIMEM.SYS`, `EMM386.EXE RAM`, `DOS=HIGH,UMB` | Ouvrent la mémoire supérieure, où `LH` place DOSKEY et TABKEY | Non : sans elles, les deux se chargent en mémoire conventionnelle |
-| `SHELL=... /E:1024 /P` | Réserve 1024 octets aux variables d'environnement, au lieu de 256 | Non, mais utile si DOS affiche « Espace d'environnement insuffisant » au démarrage |
+| `HIMEM.SYS`, `EMM386.EXE RAM`, `DOS=HIGH,UMB` | Open upper memory, where `LH` places DOSKEY and TABKEY | No: without them, both load into conventional memory |
+| `SHELL=... /E:1024 /P` | Reserves 1024 bytes for environment variables, instead of 256 | No, but useful if DOS reports "Out of environment space" at startup |
 
-Dans la ligne `SHELL`, ne pas oublier `/P` : sans lui, `AUTOEXEC.BAT` n'est pas exécuté.
+Do not forget `/P` on the `SHELL` line: without it, `AUTOEXEC.BAT` is not run.
 
 ### AUTOEXEC.BAT
 
@@ -48,50 +48,50 @@ LH DOSKEY /INSERT
 LH TABKEY
 ```
 
-- L'ordre compte : `TABKEY` vient **après** `DOSKEY`.
-- `/INSERT` met DOSKEY en mode insertion. C'est conseillé : en mode refrappe, compléter un nom au milieu d'une ligne écrase la suite.
-- Si `PATH` est déjà défini, il suffit qu'il contienne `C:\DOS`.
+- Order matters: `TABKEY` comes **after** `DOSKEY`.
+- `/INSERT` puts DOSKEY in insert mode. This is recommended: in overstrike mode, completing a name in the middle of a line overwrites what follows.
+- If `PATH` is already set, it only needs to include `C:\DOS`.
 
-## Utilisation
+## Usage
 
-| Touche | Effet |
+| Key | Effect |
 |---|---|
-| TAB | Complète le nom, puis propose le suivant par ordre alphabétique |
-| Maj+TAB | Revient au nom précédent |
+| TAB | Completes the name, then offers the next one in alphabetical order |
+| Shift+TAB | Goes back to the previous name |
 
-- Les chemins sont acceptés : `EDIT C:\DOS\HI` + TAB donne `EDIT C:\DOS\HIMEM.SYS`.
-- Après `CD`, `MD` et `RD` (ou `CHDIR`, `MKDIR`, `RMDIR`), seuls les répertoires sont proposés, y compris sans espace : `CD\DO` + TAB.
-- S'il n'y a rien à compléter, TABKEY émet un bip.
-- Dans les programmes (EDIT, par exemple), TAB garde son rôle habituel.
+- Paths are supported: `EDIT C:\DOS\HI` + TAB gives `EDIT C:\DOS\HIMEM.SYS`.
+- After `CD`, `MD` and `RD` (or `CHDIR`, `MKDIR`, `RMDIR`), only directories are offered, even without a space: `CD\DO` + TAB.
+- If there is nothing to complete, TABKEY beeps.
+- Inside programs (EDIT, for example), TAB keeps its usual role.
 
-| Commande | Effet |
+| Command | Effect |
 |---|---|
-| `TABKEY` | Installe TABKEY |
-| `TABKEY /U` | Le retire de la mémoire, si aucun programme résident chargé après lui n'utilise les mêmes interruptions |
-| `TABKEY /?` | Affiche l'aide |
+| `TABKEY` | Installs TABKEY |
+| `TABKEY /U` | Removes it from memory, unless a resident program loaded after it uses the same interrupts |
+| `TABKEY /?` | Displays help |
 
-Après un `DOSKEY /REINSTALL`, relancer `TABKEY` pour qu'il retrouve le nouveau DOSKEY.
+After `DOSKEY /REINSTALL`, run `TABKEY` again so that it finds the new DOSKEY.
 
-## Compilation
+## Building
 
-Avec Microsoft C 6.0 et MASM 6.0, dans le répertoire des sources :
+With Microsoft C 6.0 and MASM 6.0, in the source directory:
 
 ```
 NMAKE
 ```
 
-ou `NMK`, qui laisse plus de mémoire au compilateur. `CL`, `ML` et `LINK` doivent être dans le `PATH`.
+or `NMK`, which leaves more memory for the compiler. `CL`, `ML` and `LINK` must be in the `PATH`.
 
-| Fichier | Contenu |
+| File | Contents |
 |---|---|
-| `COMPLETE.C` | Recherche du nom à proposer |
-| `TABKEY.ASM` | Partie résidente : interruptions, pile, appels DOS |
-| `INSTALL.ASM` | Installation et désinstallation, non gardées en mémoire |
+| `COMPLETE.C` | Finds the name to offer |
+| `TABKEY.ASM` | Resident part: interrupts, stack, DOS calls |
+| `INSTALL.ASM` | Installation and removal, not kept in memory |
 
-## Principe
+## How it works
 
-DOSKEY lit le clavier par l'INT 21h, fonctions `0Bh` (une touche est-elle prête ?) et `08h` (lire la touche). TABKEY intercepte ces deux fonctions, uniquement quand `DS` contient le segment de DOSKEY.
+DOSKEY reads the keyboard through INT 21h, functions `0Bh` (is a key ready?) and `08h` (read the key). TABKEY intercepts these two functions, only when `DS` holds DOSKEY's segment.
 
-Quand la touche lue est TAB, il consulte la ligne en cours dans la mémoire de DOSKEY, cherche le fichier, puis rend à DOSKEY les touches qui complètent le nom, comme si elles venaient du clavier.
+When the key is TAB, it looks up the current line in DOSKEY's memory, searches for the file, then hands DOSKEY the keystrokes that complete the name, as if they came from the keyboard.
 
-Les adresses de cette ligne ne sont pas fixées d'avance : à l'installation, TABKEY les lit dans le code de DOSKEY. S'il ne le reconnaît pas, il refuse de s'installer.
+The addresses of that line are not hard-coded: at installation, TABKEY reads them from DOSKEY's own code. If it does not recognize that code, it refuses to install.
