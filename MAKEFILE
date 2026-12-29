@@ -1,0 +1,19 @@
+# TABKEY - Microsoft C 6.0, MASM 6.0 et NMAKE (ou NMK, plus leger)
+#
+# /AT : modele tiny (.COM)     /Os : optimise la taille
+# /Gs : sans controle de pile  /Zl : sans bibliotheque C
+# TABKEY.OBJ doit rester le premier : il fixe l'ordre des segments.
+
+OBJS = TABKEY.OBJ COMPLETE.OBJ INSTALL.OBJ
+
+TABKEY.COM: $(OBJS)
+	link /TINY /NOD /MAP $(OBJS), TABKEY.COM, TABKEY.MAP;
+
+TABKEY.OBJ: TABKEY.ASM
+	ml /c /Cx TABKEY.ASM
+
+INSTALL.OBJ: INSTALL.ASM
+	ml /c /Cx INSTALL.ASM
+
+COMPLETE.OBJ: COMPLETE.C
+	cl /c /AT /W4 /Os /Gs /Zl COMPLETE.C
