@@ -3,3 +3,4 @@
 *.ASM    text eol=crlf
 MAKEFILE text eol=crlf
 *.COM    binary
+*.MAK    text eol=crlf

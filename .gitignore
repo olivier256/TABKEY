@@ -4,3 +4,5 @@
 *.zip
 PWB.SHL
 .DS_Store
+*.EXE
+TK$TEST/

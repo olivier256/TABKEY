@@ -36,9 +36,16 @@ STACK_SIZE      EQU     512
         PUBLIC  newInt21, newInt2F, oldInt21, oldInt2F
         PUBLIC  doskeySegment, doskeyLine, doskeyLength, doskeyCursor
         PUBLIC  _line, _lineLength, _cursor, _foundName, _foundAttribute
-        PUBLIC  _findFirst, _findNext, _beep
+        PUBLIC  _findFirst, _findNext, _beep, _isPhantomDrive
 
 _DATA   SEGMENT
+; Notre pile. La marque, dessous, permet au banc de test de voir si elle
+; deborde et de mesurer ce qui sert vraiment.
+                DB      'TKSTACK', 0
+                DW      STACK_SIZE
+                DB      STACK_SIZE DUP (0)
+stackTop        LABEL   WORD
+
 oldInt21        DD      0
 oldInt2F        DD      0
 oldInt23        DD      0
@@ -67,8 +74,6 @@ _foundName      DB      13 DUP (0)
                 EVEN
 callerSP        DW      0
 callerSS        DW      0
-                DB      STACK_SIZE DUP (0)
-stackTop        LABEL   WORD
 _DATA   ENDS
 
 
@@ -294,9 +299,12 @@ failError PROC  FAR                     ; INT 24h : AL = 3, echec de la fonction
 failError ENDP
 
 ; ----------------------------------------------------------------------
-; INT 2Fh : permet a TABKEY de savoir s'il est deja en memoire.
+; INT 2Fh : permet a TABKEY de savoir s'il est deja en memoire, et le
+; previent quand DOSKEY commence une nouvelle ligne (4810h).
 ; ----------------------------------------------------------------------
 newInt2F PROC   FAR
+        cmp     ax, 4810h
+        je      newLine
         cmp     ax, MULTIPLEX SHL 8
         jne     notForUs
         cmp     bx, 'TK'
@@ -306,6 +314,16 @@ newInt2F PROC   FAR
         pop     es
         iret
 notForUs:
+        jmp     cs:oldInt2F
+
+; Un Ctrl+C a pu interrompre la ligne precedente : on oublie ses touches,
+; sinon elles seraient tapees sur celle-ci.
+newLine:
+        mov     cs:_keyCount, 0
+        mov     cs:nextKey, 0
+        mov     cs:_cycling, 0
+        mov     cs:extendedKey, 0
+        mov     cs:ignoreNext, 0
         jmp     cs:oldInt2F
 newInt2F ENDP
 
@@ -337,6 +355,29 @@ foundOrNot::                           ; "::" : visible hors de la PROC
 notFound:
         ret
 _findNext ENDP
+
+; int isPhantomDrive(char letter);
+; Avec un seul lecteur de disquettes, A: et B: sont le meme. Renvoie 1 si
+; y acceder ferait afficher "Inserez la disquette dans le lecteur B:".
+_isPhantomDrive PROC NEAR
+        push    bp
+        mov     bp, sp
+        mov     bl, [bp+4]
+        and     bl, 1Fh                 ; 'A' ou 'a' devient 1
+        mov     ax, 440Eh
+        int     21h
+        pop     bp
+        jc      notPhantom              ; lecteur inconnu
+        cmp     al, 0                   ; lecteur a une seule lettre
+        je      notPhantom
+        cmp     al, bl                  ; lettre active en ce moment
+        je      notPhantom
+        mov     ax, 1
+        ret
+notPhantom:
+        xor     ax, ax
+        ret
+_isPhantomDrive ENDP
 
 ; void beep(void);
 _beep   PROC    NEAR

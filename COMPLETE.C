@@ -22,6 +22,7 @@ extern char foundAttribute;
 
 int  findFirst(char *pattern);  /* 1 si un fichier est trouve   */
 int  findNext(void);
+int  isPhantomDrive(char letter);
 void beep(void);
 
 /* Lus par TABKEY.ASM */
@@ -127,6 +128,8 @@ static int preparePattern(void)
     end = hasDot ? "*" : "*.*";
     copyName(pattern + n, end);
     current[0] = 0;
+    if (pattern[1] == ':' && isPhantomDrive(pattern[0]))
+        return 0;
     return 1;
 }
 

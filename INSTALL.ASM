@@ -136,6 +136,13 @@ firstTime:
         mov     ah, 9
         int     21h
 
+        mov     bx, 19                  ; un resident garde ses fichiers ouverts :
+closeFiles:                             ; on ferme les 20 possibles
+        mov     ah, 3Eh
+        int     21h
+        dec     bx
+        jns     closeFiles
+
         mov     dx, OFFSET DGROUP:residentEnd + 15
         mov     cl, 4
         shr     dx, cl                  ; en paragraphes, PSP compris

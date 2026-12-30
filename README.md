@@ -61,7 +61,7 @@ LH TABKEY
 
 - Paths are supported: `EDIT C:\DOS\HI` + TAB gives `EDIT C:\DOS\HIMEM.SYS`.
 - After `CD`, `MD` and `RD` (or `CHDIR`, `MKDIR`, `RMDIR`), only directories are offered, even without a space: `CD\DO` + TAB.
-- If there is nothing to complete, TABKEY beeps.
+- If there is nothing to complete, TABKEY beeps. With a single floppy drive, it does not complete names on the other letter (usually `B:`), because DOS would ask to swap disks.
 - Inside programs (EDIT, for example), TAB keeps its usual role.
 
 | Command | Effect |
@@ -87,6 +87,30 @@ or `NMK`, which leaves more memory for the compiler. `CL`, `ML` and `LINK` must 
 | `COMPLETE.C` | Finds the name to offer |
 | `TABKEY.ASM` | Resident part: interrupts, stack, DOS calls |
 | `INSTALL.ASM` | Installation and removal, not kept in memory |
+
+## Testing
+
+TABKEY hooks interrupts and stays in memory, so it comes with a test bench that runs under MS-DOS:
+
+```
+NMAKE
+TABKEY /U
+CD TEST
+NMAKE /F TKTEST.MAK
+TKTEST 6
+```
+
+`TKTEST [passes [seed]]` calls DOSKEY exactly as `COMMAND.COM` does, but with a simulated keyboard. The same seed replays the same keystrokes. DOSKEY must be loaded, TABKEY must not. The log goes to `TEST\TKTEST.LOG`.
+
+Each pass, alternately in conventional and upper memory:
+
+- installs and removes TABKEY repeatedly, including twice in a row and with another resident program on top, then checks that interrupt vectors, memory blocks and open files are back to their initial state;
+- checks every feature, and random name completions against an independent calculation;
+- presses Ctrl+C while a name is being typed;
+- lets a monkey type anything, 200 lines at a time;
+- checks that registers, the DTA, the resident code and its stack are intact, and that nothing was written to free memory, which is filled with a pattern beforehand.
+
+`TKTEST` creates a `TK$TEST` directory and removes it at the end. It also clears the DOSKEY history and leaves DOSKEY in insert mode.
 
 ## How it works
 
